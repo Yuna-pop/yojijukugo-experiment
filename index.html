@@ -262,15 +262,15 @@
       }
       .alt-link a { color: var(--green-deep); }
 
-      /* ゲームは想定画面サイズ 1920x1080 で描画し、表示幅に合わせて縮小する。
-         iframe の高さは itch.io のバー分を加えた 1920x1120 を基準にする。
-         枠がそれより小さいと級選択画面の上部・左右が切れてしまうため。 */
+      /* itch.io 側のゲーム描画キャンバスは 960px 幅で固定されているため、
+         iframe は 960x640 (ゲーム 960x600 + itch.io バー分) で描画し、
+         表示幅に合わせて拡大表示する。 */
       .game-wrap {
         position: relative;
         left: 50%;
         transform: translateX(-50%);
-        width: min(1920px, 96vw);
-        aspect-ratio: 1920 / 1120;
+        width: min(1470px, 96vw);
+        aspect-ratio: 960 / 640;
         container-type: inline-size;
         overflow: hidden;
         margin-top: 18px;
@@ -280,11 +280,11 @@
       }
       .game-frame {
         display: block;
-        width: 1920px;
-        height: 1120px;
+        width: 960px;
+        height: 640px;
         border: 0;
         transform-origin: top left;
-        transform: scale(calc(100cqw / 1920px));
+        transform: scale(calc(100cqw / 960px));
       }
 
       /* ---------- answers / teacher details ---------- */
