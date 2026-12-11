@@ -68,7 +68,10 @@
         line-height: 1.75;
         font-size: 16px;
       }
-      .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 64px; }
+      /* 全セクションのカード幅を統一する: カードは最大1160px・中央揃え。
+         .wrap は左右 padding 16px ずつを含むので、その分を足した幅にする。
+         狭い画面では padding 分だけ余白を残して縮み、横にはみ出さない。 */
+      .wrap { max-width: calc(1160px + 32px); margin: 0 auto; padding: 0 16px 64px; }
 
       /* ---------- header ---------- */
       header.hero {
@@ -77,7 +80,7 @@
         padding: 34px 16px 26px;
         text-align: center;
       }
-      .hero-inner { max-width: 880px; margin: 0 auto; }
+      .hero-inner { max-width: 1160px; margin: 0 auto; }
       .hero .theme {
         display: inline-block;
         background: var(--surface);
@@ -238,16 +241,6 @@
         text-align: right;
       }
       .alt-link a { color: var(--green-deep); }
-
-      /* Step 2 のカードだけ、親の .wrap (最大880px) より広げて中央に置く。
-         狭い画面では画面幅から左右の余白 (16pxずつ) を引いた幅まで縮むので、
-         横にはみ出さない。他のセクションの幅は変えない。 */
-      #step2 {
-        position: relative;
-        left: 50%;
-        transform: translateX(-50%);
-        width: min(1160px, calc(100vw - 32px));
-      }
 
       /* itch.io 側のゲーム描画キャンバスは 1920px 幅で固定されているため、
          iframe は 1920x1100 (ゲーム 1920x1080 + itch.io バー分) で描画し、
