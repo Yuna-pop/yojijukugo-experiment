@@ -239,18 +239,30 @@
       }
       .alt-link a { color: var(--green-deep); }
 
-      /* itch.io 側のゲーム描画キャンバスは 1920px 幅で固定されているため、
-         iframe は 1920x1100 (ゲーム 1920x1080 + itch.io バー分) で描画し、
-         表示幅に合わせて縮小表示する。 */
-      .game-wrap {
+      /* Step 2 のカードだけ、親の .wrap (最大880px) より広げて中央に置く。
+         狭い画面では画面幅から左右の余白 (16pxずつ) を引いた幅まで縮むので、
+         横にはみ出さない。他のセクションの幅は変えない。 */
+      #step2 {
         position: relative;
         left: 50%;
         transform: translateX(-50%);
-        width: min(1100px, 96vw);
+        width: min(1160px, calc(100vw - 32px));
+      }
+
+      /* itch.io 側のゲーム描画キャンバスは 1920px 幅で固定されているため、
+         iframe は 1920x1100 (ゲーム 1920x1080 + itch.io バー分) で描画し、
+         表示幅に合わせて縮小表示する。埋め込みはカードの内側に収め、
+         幅100% (最大1100px) で中央揃え、高さは 1920:1100 の比率を保つ。
+         border 分 (左右1pxずつ) を引いて content-box で比率を取ることで、
+         縮小した iframe と枠の高さがぴったり一致し、切れや余分な
+         スクロールが出ない。 */
+      .game-wrap {
+        box-sizing: content-box;
+        width: min(1100px, calc(100% - 2px));
         aspect-ratio: 1920 / 1100;
         container-type: inline-size;
         overflow: hidden;
-        margin-top: 18px;
+        margin: 18px auto 0;
         border: 1px solid var(--line);
         border-radius: 12px;
         background: #333;
