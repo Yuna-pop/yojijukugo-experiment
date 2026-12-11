@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>卒論 実験ページ | 四字熟語学習ゲームの学習効果の検証</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #edf3e8;
+        --bg-soft: #e2edda;
+        --surface: #ffffff;
+        --surface-2: #f4f8f1;
+        --ink: #22331f;
+        --ink-soft: #4c5f47;
+        --line: #c9dbc0;
+        --green: #4a7c3a;
+        --green-deep: #33591f;
+        --green-pale: #dceccf;
+        --brown: #8a6844;
+        --brown-deep: #6d4f30;
+        --brown-pale: #f0e4d3;
+        --warn-bg: #fdf3e0;
+        --warn-line: #e5c887;
+        --warn-ink: #6b5312;
+        --shadow: 0 2px 10px rgba(46, 74, 32, .10);
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141f13;
+          --bg-soft: #1a2918;
+          --surface: #1f2d1e;
+          --surface-2: #263724;
+          --ink: #e8f1e2;
+          --ink-soft: #b3c6aa;
+          --line: #3c5236;
+          --green: #9cc184;
+          --green-deep: #b7d69e;
+          --green-pale: #2c4525;
+          --brown: #cfa87c;
+          --brown-deep: #e0bf97;
+          --brown-pale: #3d3122;
+          --warn-bg: #3a3115;
+          --warn-line: #7a6428;
+          --warn-ink: #ecd28e;
+          --shadow: 0 2px 10px rgba(0, 0, 0, .35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        line-height: 1.75;
+        font-size: 16px;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 64px; }
+
+      /* ---------- header ---------- */
+      header.hero {
+        background: linear-gradient(180deg, var(--green-pale), var(--bg-soft));
+        border-bottom: 3px solid var(--green);
+        padding: 34px 16px 26px;
+        text-align: center;
+      }
+      .hero-inner { max-width: 880px; margin: 0 auto; }
+      .hero .theme {
+        display: inline-block;
+        background: var(--surface);
+        border: 1.5px solid var(--green);
+        color: var(--green-deep);
+        border-radius: 999px;
+        padding: 2px 16px;
+        font-size: .85rem;
+        font-weight: 700;
+        letter-spacing: .06em;
+      }
+      h1 {
+        font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.55rem, 5.4vw, 2.3rem);
+        line-height: 1.35;
+        margin: 14px 0 8px;
+      }
+      .hero p.lead { margin: 0 auto; max-width: 640px; color: var(--ink-soft); font-size: .98rem; }
+      .hero-meta {
+        display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px;
+      }
+      .hero-meta span {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 4px 14px;
+        font-size: .88rem;
+        font-weight: 500;
+      }
+      .hero-meta b { color: var(--green-deep); }
+
+      /* ---------- step nav ---------- */
+      nav.stepnav {
+        position: sticky; top: 0; z-index: 20;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+        padding: 8px 0;
+        margin-bottom: 22px;
+      }
+      nav.stepnav .wrap { padding-bottom: 0; }
+      .stepnav ul {
+        list-style: none; margin: 0; padding: 0;
+        display: flex; flex-wrap: wrap; gap: 6px;
+      }
+      .stepnav a {
+        display: inline-flex; align-items: center; gap: 6px;
+        min-height: 40px;
+        padding: 4px 14px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: .9rem; font-weight: 700;
+      }
+      .stepnav a .n {
+        display: inline-grid; place-items: center;
+        width: 22px; height: 22px; border-radius: 50%;
+        background: var(--green); color: #fff; font-size: .78rem;
+      }
+      @media (prefers-color-scheme: dark) { .stepnav a .n { color: #16240f; } }
+
+      /* ---------- sections / cards ---------- */
+      section.card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 24px 22px;
+        margin-bottom: 22px;
+      }
+      .step-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 6px; }
+      .step-badge {
+        flex: none;
+        width: 46px; height: 46px; border-radius: 14px;
+        background: var(--green); color: #fff;
+        display: grid; place-items: center;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900; font-size: 1.25rem;
+      }
+      @media (prefers-color-scheme: dark) { .step-badge { color: #16240f; } }
+      .step-badge small { display: none; }
+      h2 {
+        font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+        font-weight: 900; font-size: 1.3rem; line-height: 1.4;
+        margin: 4px 0 2px;
+      }
+      .step-sub { color: var(--ink-soft); font-size: .9rem; margin: 0; }
+      h3 { font-size: 1.02rem; margin: 20px 0 6px; }
+      p { margin: 8px 0; }
+      ul.tight { margin: 6px 0 6px; padding-left: 1.3em; }
+      ul.tight li { margin: 3px 0; }
+
+      .note {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: .93rem;
+        margin: 14px 0;
+      }
+      .warn {
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-line);
+        color: var(--warn-ink);
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: .93rem;
+        margin: 14px 0;
+      }
+      .warn b { font-weight: 700; }
+
+      /* ---------- group checker ---------- */
+      .checker {
+        border: 2px solid var(--green);
+        background: linear-gradient(180deg, var(--surface), var(--surface-2));
+      }
+      .checker-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+      .checker-form input {
+        flex: 1 1 220px;
+        min-height: 48px;
+        font-size: 1.05rem;
+        padding: 8px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        color: var(--ink);
+      }
+      .checker-form input:focus { outline: 3px solid var(--green-pale); border-color: var(--green); }
+      .btn {
+        min-height: 48px;
+        padding: 8px 26px;
+        border: none; border-radius: 12px;
+        background: var(--green); color: #fff;
+        font-family: inherit; font-size: 1rem; font-weight: 700;
+        cursor: pointer;
+      }
+      .btn:active { transform: translateY(1px); }
+      @media (prefers-color-scheme: dark) { .btn { color: #16240f; } }
+      .checker-error { color: #b3402e; font-weight: 700; margin-top: 10px; display: none; }
+      @media (prefers-color-scheme: dark) { .checker-error { color: #f0927e; } }
+
+      .group-result { display: none; margin-top: 18px; }
+      .group-result.show { display: block; }
+      .group-banner {
+        border-radius: 14px;
+        padding: 18px 20px;
+        text-align: center;
+        border: 2px solid;
+      }
+      .group-banner .you-are { font-size: .95rem; font-weight: 700; margin: 0; }
+      .group-banner .gname {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900; font-size: 2.1rem; line-height: 1.25; margin: 2px 0;
+      }
+      .group-banner .route { margin: 4px 0 0; font-weight: 700; }
+      .group-banner.is-a { background: var(--green-pale); border-color: var(--green); color: var(--green-deep); }
+      .group-banner.is-b { background: var(--brown-pale); border-color: var(--brown); color: var(--brown-deep); }
+      .route-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: .93rem; }
+      .route-table th, .route-table td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+      .route-table th { background: var(--surface-2); white-space: nowrap; }
+      .route-table .hl-a { background: var(--green-pale); font-weight: 700; }
+      .route-table .hl-b { background: var(--brown-pale); font-weight: 700; }
+
+      /* ---------- 埋め込み (フォーム・ゲーム) ---------- */
+      .embed-frame {
+        display: block;
+        width: 100%;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        margin-top: 14px;
+      }
+      .form-frame { height: min(1000px, 90vh); min-height: 600px; }
+      .game-frame { aspect-ratio: 960 / 600; height: auto; background: #000; }
+      .alt-link {
+        margin: 8px 0 0;
+        font-size: .88rem;
+        color: var(--ink-soft);
+        text-align: right;
+      }
+      .alt-link a { color: var(--green-deep); }
+      .placeholder {
+        border: 2px dashed var(--line);
+        border-radius: 12px;
+        background: var(--surface-2);
+        padding: 34px 20px;
+        text-align: center;
+        color: var(--ink-soft);
+        margin-top: 14px;
+      }
+      .placeholder .ph-title { font-weight: 700; color: var(--ink); font-size: 1.02rem; margin: 0 0 4px; }
+      .placeholder p { margin: 4px 0; font-size: .92rem; }
+
+      /* ---------- answers / teacher details ---------- */
+      details.fold {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        margin-bottom: 22px;
+        overflow: hidden;
+      }
+      details.fold > summary {
+        cursor: pointer;
+        min-height: 52px;
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px 22px;
+        font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+        font-weight: 900; font-size: 1.12rem;
+        list-style: none;
+      }
+      details.fold > summary::-webkit-details-marker { display: none; }
+      details.fold > summary::after { content: "＋"; margin-left: auto; color: var(--green); font-weight: 900; }
+      details.fold[open ] > summary::after { content: "－"; }
+      details.fold .fold-body { padding: 4px 22px 22px; border-top: 1px solid var(--line); }
+      details.fold.teacher { border-color: var(--brown); }
+      details.fold.teacher > summary::after { color: var(--brown); }
+
+      .teacher h3 { border-left: 5px solid var(--brown); padding-left: 10px; }
+      .teacher table { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8px 0 4px; }
+      .teacher th, .teacher td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+      .teacher th { background: var(--surface-2); }
+
+      .ans-table { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8px 0 18px; }
+      .ans-table th, .ans-table td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+      .ans-table th { background: var(--surface-2); white-space: nowrap; }
+      .ans-table td.idiom { font-weight: 700; white-space: nowrap; }
+      .ans-table td.ans { font-weight: 700; color: var(--green-deep); white-space: nowrap; }
+
+      /* ---------- game timer ---------- */
+      .game-timer {
+        border: 2px solid var(--green);
+        background: var(--surface-2);
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-top: 16px;
+        text-align: center;
+      }
+      .game-timer .timer-label {
+        margin: 0;
+        font-size: .9rem;
+        font-weight: 700;
+        color: var(--ink-soft);
+        letter-spacing: .04em;
+      }
+      .game-timer .timer-display {
+        font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+        font-weight: 900;
+        font-size: clamp(2.6rem, 10vw, 3.6rem);
+        line-height: 1.2;
+        margin: 2px 0 6px;
+        font-variant-numeric: tabular-nums;
+      }
+      .game-timer .timer-controls {
+        display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px;
+      }
+      .btn-sub {
+        min-height: 48px;
+        padding: 8px 22px;
+        border: 1.5px solid var(--green);
+        border-radius: 12px;
+        background: var(--surface);
+        color: var(--green-deep);
+        font-family: inherit; font-size: 1rem; font-weight: 700;
+        cursor: pointer;
+      }
+      .btn-sub:active { transform: translateY(1px); }
+      .btn:disabled { opacity: .55; cursor: default; }
+      .game-timer .timer-note { margin: 10px 0 0; font-size: .88rem; color: var(--ink-soft); }
+      .timer-done {
+        display: none;
+        margin: 12px 0 2px;
+        background: var(--warn-bg);
+        border: 2px solid var(--warn-line);
+        color: var(--warn-ink);
+        border-radius: 12px;
+        padding: 14px 16px;
+        font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+        font-weight: 900;
+        font-size: clamp(1.25rem, 5vw, 1.6rem);
+        line-height: 1.45;
+      }
+      .game-timer.finished { border-color: var(--warn-line); background: var(--warn-bg); }
+      .game-timer.finished .timer-display { color: var(--warn-ink); }
+      .game-timer.finished .timer-done { display: block; }
+
+      footer { text-align: center; color: var(--ink-soft); font-size: .85rem; padding: 6px 16px 10px; }
+      .done-banner {
+        text-align: center;
+        background: var(--green-pale);
+        border: 1.5px solid var(--green);
+        color: var(--green-deep);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        font-weight: 700;
+        margin-bottom: 22px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-inner">
+        <span class="theme">卒業研究 実験へのご協力のお願い</span>
+        <h1>四字熟語学習ゲームの<br />学習効果の検証</h1>
+        <p class="lead">四字熟語を学ぶゲームをプレイする前と後で、簡単なテストとアンケートにお答えいただく実験です。このページを上から順に進めてください。タブを移動する必要はありません。</p>
+        <div class="hero-meta">
+          <span>所要時間 <b>約25〜30分</b></span>
+          <span>手順は <b>3ステップ</b></span>
+          <span>回答は<b>任意</b>・成績に<b>関係しません</b></span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="stepnav" aria-label="手順の目次">
+      <div class="wrap">
+        <ul>
+          <li><a href="#group"><span class="n">0</span>あなたの群を確認</a></li>
+          <li><a href="#step1"><span class="n">1</span>事前フォーム</a></li>
+          <li><a href="#step2"><span class="n">2</span>ゲーム</a></li>
+          <li><a href="#step3"><span class="n">3</span>事後フォーム</a></li>
+          <li><a href="#answers"><span class="n">✓</span>解答・解説</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="wrap">
+
+      <!-- ============ 群の判定 ============ -->
+      <section class="card checker" id="group">
+        <div class="step-head">
+          <div class="step-badge">0</div>
+          <div>
+            <h2>まず、あなたの群 (A群 / B群) を確認してください</h2>
+            <p class="step-sub">学籍番号を入力すると、あなたの群が表示されます</p>
+          </div>
+        </div>
+        <p>この実験では、テストの問題の順番を公平にするため、参加者を <b>A群</b> と <b>B群</b> の2つに分けています。群によって、事前・事後で解くテストのセットが入れ替わります。</p>
+        <p>群は、学籍番号全体から計算した値で自動的に決まります (末尾の数字の偶数・奇数ではありません)。同じ学籍番号なら、いつ入力しても必ず同じ群になります。表示された群は、このあとフォームの中で自分で選ぶ場面でも使うので、覚えておいてください。</p>
+        <form class="checker-form" id="checkerForm">
+          <input type="text" id="studentId" inputmode="numeric" autocomplete="off" placeholder="学籍番号を入力 (例: 1234567)" aria-label="学籍番号" />
+          <button type="submit" class="btn">群を確認する</button>
+        </form>
+        <p class="checker-error" id="checkerError">学籍番号が入力されていません。番号を入力してからボタンを押してください。</p>
+
+        <div class="group-result" id="groupResult" aria-live="polite">
+          <div class="group-banner" id="groupBanner">
+            <p class="you-are">あなたは</p>
+            <p class="gname" id="groupName">A群</p>
+            <p class="route" id="groupRoute"></p>
+          </div>
+          <table class="route-table" aria-label="群ごとの進み方">
+            <tr><th></th><th>Step 1 事前テスト</th><th>Step 3 事後テスト</th></tr>
+            <tr id="rowA"><th>A群</th><td>テストA (10問)</td><td>テストB (10問)</td></tr>
+            <tr id="rowB"><th>B群</th><td>テストB (10問)</td><td>テストA (10問)</td></tr>
+          </table>
+          <div class="note">フォームの中では、群を選ぶ質問があります。<b>ここで表示された自分の群</b>を選んでください。学籍番号は、事前と事後の回答を結びつけるためだけに使います。分析の前に別の番号に置き換え、個人が分からない形に加工します。</div>
+        </div>
+      </section>
+
+      <!-- ============ STEP 1 ============ -->
+      <section class="card" id="step1">
+        <div class="step-head">
+          <div class="step-badge">1</div>
+          <div>
+            <h2>事前フォーム (アンケート + テスト10問)</h2>
+            <p class="step-sub">目安: 約8分 / 最初に学籍番号と、自分の群を入力・選択します</p>
+          </div>
+        </div>
+        <ul class="tight">
+          <li>学籍番号は、ゲームや事後フォームでも<b>まったく同じ番号</b>を入力してください。</li>
+          <li>群を選ぶ質問では、上で確認した<b>自分の群 (A群 / B群)</b> を選んでください。選んだ群のテストが表示されます。</li>
+          <li>テストは四字熟語の問題10問です。点数や正解・不正解は表示されません。分からない問題は、考え込まずに一番近いと思うものを選んで進んでください。</li>
+          <li>最後まで回答したら、フォームの「送信」を押してから Step 2 へ進んでください。</li>
+        </ul>
+        <!-- 事前フォーム: iframe 埋め込み。URLを差し替える場合は、この iframe の src と代替リンクの href を変更 -->
+        <iframe class="embed-frame form-frame" src="https://docs.google.com/forms/d/e/1FAIpQLSdkbGdhn8qtvX9syxqjjFIAylcBjKy0atidamH9KbGPeOIZHA/viewform?embedded=true" title="事前フォーム" frameborder="0" marginheight="0" marginwidth="0">読み込んでいます…</iframe>
+        <p class="alt-link">表示されない場合は<a href="https://docs.google.com/forms/d/e/1FAIpQLSdkbGdhn8qtvX9syxqjjFIAylcBjKy0atidamH9KbGPeOIZHA/viewform" target="_blank" rel="noopener">こちらから別タブで開いてください</a>。</p>
+      </section>
+
+      <!-- ============ STEP 2 ============ -->
+      <section class="card" id="step2">
+        <div class="step-head">
+          <div class="step-badge">2</div>
+          <div>
+            <h2>ゲーム「四字熟語げーむ」をプレイ</h2>
+            <p class="step-sub">ゲーム時間は 15分間 / その間、自由に何周でもプレイできます</p>
+          </div>
+        </div>
+        <ul class="tight">
+          <li>ゲームの時間は<b>15分間</b>です。その間、<b>自由に何周でも</b>遊んでください。結果画面が出たら、級の選択に戻ってもう一度スタートしてください。</li>
+          <li>最初に<b>学籍番号を入力</b>してください (フォームと同じ番号)。</li>
+          <li>級の選択は、<b>全部にチェックが入ったまま (初期状態)</b> で「ゲームスタート」を押してください。条件を全員で揃えるためです。チェックを外したり、特定の級だけにしたりしないでください。</li>
+          <li>間違えるとハートが減り、3回間違えるとその回は終了します。結果画面から級の選択に戻り、次の周を始めてください。</li>
+          <li><b>タイマーが0になったら、今遊んでいるその周だけは最後まで遊んでください。</b>その周が終わったら、実施者の合図で全員そろって Step 3 の事後テストに進みます。新しい周は始めないでください。</li>
+        </ul>
+        <div class="game-timer" id="gameTimer">
+          <p class="timer-label">残り時間 (15分タイマー)</p>
+          <p class="timer-display" id="timerDisplay" role="timer" aria-label="残り時間">15:00</p>
+          <div class="timer-done" id="timerDone" role="alert">時間です。今の周が終わったら、Step 3 の事後テストへ進んでください</div>
+          <div class="timer-controls">
+            <button type="button" class="btn" id="timerStart">タイマーをスタート</button>
+            <button type="button" class="btn-sub" id="timerReset">リセット</button>
+          </div>
+          <p class="timer-note">このタイマーは、自分のペースを確認するための補助です。押さなくてもゲームはそのまま遊べます。正式な終了の合図は実施者が出します。</p>
+        </div>
+        <!-- ゲーム (itch.io): iframe 埋め込み。URLを差し替える場合は、この iframe の src と代替リンクの href を変更 -->
+        <iframe class="embed-frame game-frame" src="https://html-classic.itch.zone/html/21270641/index.html?v=1796890601" title="四字熟語げーむ" loading="lazy" allowfullscreen></iframe>
+        <p class="alt-link">表示されない場合は<a href="https://yuna-pop.itch.io/yojijukugo-game" target="_blank" rel="noopener">こちらから別タブで開いてください</a>。</p>
+      </section>
+
+      <!-- ============ STEP 3 ============ -->
+      <section class="card" id="step3">
+        <div class="step-head">
+          <div class="step-badge">3</div>
+          <div>
+            <h2>事後フォーム (テスト10問 + アンケート)</h2>
+            <p class="step-sub">目安: 約8分 / テストは事前と逆のセットです</p>
+          </div>
+        </div>
+        <ul class="tight">
+          <li>学籍番号は事前フォームと<b>同じ番号</b>を入力してください。</li>
+          <li>群を選ぶ質問では、Step 0 で確認した<b>自分の群</b>をそのまま選んでください。事後テストは、事前に解いたものとは別のセットが自動で出題されます (A群: 事前A → 事後B / B群: 事前B → 事後A)。</li>
+          <li>テストのあとに、ゲームの感想などのアンケートがあります。</li>
+          <li>「送信」を押せば、実験はすべて終了です。ご協力ありがとうございました。</li>
+        </ul>
+        <!-- 事後フォーム: iframe 埋め込み。URLを差し替える場合は、この iframe の src と代替リンクの href を変更 -->
+        <iframe class="embed-frame form-frame" src="https://docs.google.com/forms/d/e/1FAIpQLSdWgKsQff8c43PMyCHSSuE1cFr9XrdFt6kyYyxVEtD2rW1Uhg/viewform?embedded=true" title="事後フォーム" loading="lazy" frameborder="0" marginheight="0" marginwidth="0">読み込んでいます…</iframe>
+        <p class="alt-link">表示されない場合は<a href="https://docs.google.com/forms/d/e/1FAIpQLSdWgKsQff8c43PMyCHSSuE1cFr9XrdFt6kyYyxVEtD2rW1Uhg/viewform" target="_blank" rel="noopener">こちらから別タブで開いてください</a>。</p>
+      </section>
+
+      <div class="done-banner">Step 3 の送信まで終わったら、実験は完了です。<br />おつかれさまでした。ご協力ありがとうございました。</div>
+
+      <!-- ============ 解答・解説 ============ -->
+      <details class="fold" id="answers">
+        <summary>解答・解説 (全て終わった人向け)</summary>
+        <div class="fold-body">
+          <div class="warn"><b>まだ Step 1〜3 が終わっていない人は、開かないでください。</b>テストの答えが載っています。先に見てしまうと実験のデータとして使えなくなってしまいます。全部終わったあと、気になる問題の確認に使ってください。</div>
+          <p>テストで出題された四字熟語の、正解の漢字と意味です。自分が解いたセットの表を確認してください。</p>
+
+          <h3>テストA (10問)</h3>
+          <table class="ans-table" aria-label="テストAの解答・解説">
+            <tr><th style="width:2.6em"></th><th>四字熟語</th><th>正解</th><th>解説</th></tr>
+            <tr><td>1</td><td class="idiom">延命息災</td><td class="ans">息災</td><td>無事で健康に、長生きすること</td></tr>
+            <tr><td>2</td><td class="idiom">軽薄短小</td><td class="ans">短小</td><td>軽くて薄く、小さいこと</td></tr>
+            <tr><td>3</td><td class="idiom">用意周到</td><td class="ans">周到</td><td>準備が行き届いて、抜かりがないこと</td></tr>
+            <tr><td>4</td><td class="idiom">心頭滅却</td><td class="ans">滅却</td><td>雑念を払い、無我の境地になること</td></tr>
+            <tr><td>5</td><td class="idiom">肝胆相照</td><td class="ans">相照</td><td>互いに心の底まで打ち明けて、親しく付き合うこと</td></tr>
+            <tr><td>6</td><td class="idiom">百花斉放</td><td class="ans">斉放</td><td>多くの花が一斉に咲くこと。転じて、多様な意見や活動が盛んに行われること</td></tr>
+            <tr><td>7</td><td class="idiom">自縄自縛</td><td class="ans">自縛</td><td>自分の言動のせいで身動きが取れなくなり、苦しむこと</td></tr>
+            <tr><td>8</td><td class="idiom">沙羅双樹</td><td class="ans">沙羅</td><td>釈迦が亡くなったとき、周りに生えていたとされる木</td></tr>
+            <tr><td>9</td><td class="idiom">熱願冷諦</td><td class="ans">冷諦</td><td>熱心に願い、冷静に物事を見ること</td></tr>
+            <tr><td>10</td><td class="idiom">論功行賞</td><td class="ans">行賞</td><td>功績を調べて、それに応じた褒美を与えること</td></tr>
+          </table>
+
+          <h3>テストB (10問)</h3>
+          <table class="ans-table" aria-label="テストBの解答・解説">
+            <tr><th style="width:2.6em"></th><th>四字熟語</th><th>正解</th><th>解説</th></tr>
+            <tr><td>1</td><td class="idiom">忠君愛国</td><td class="ans">愛国</td><td>君主に忠誠を尽くし、国を愛すること</td></tr>
+            <tr><td>2</td><td class="idiom">美人薄命</td><td class="ans">薄命</td><td>美しい女性は、不幸になったり早死にしたりしやすいということ</td></tr>
+            <tr><td>3</td><td class="idiom">無為自然</td><td class="ans">自然</td><td>手を加えず、あるがままに任せること</td></tr>
+            <tr><td>4</td><td class="idiom">孤軍奮闘</td><td class="ans">孤軍</td><td>助けがない状態で、必死に戦うこと</td></tr>
+            <tr><td>5</td><td class="idiom">名論卓説</td><td class="ans">卓説</td><td>優れた議論や意見のこと</td></tr>
+            <tr><td>6</td><td class="idiom">忙中有閑</td><td class="ans">有閑</td><td>忙しい中にも、わずかな暇があること</td></tr>
+            <tr><td>7</td><td class="idiom">天下泰平</td><td class="ans">泰平</td><td>世の中が穏やかに治まっていること</td></tr>
+            <tr><td>8</td><td class="idiom">大人虎変</td><td class="ans">虎変</td><td>立派な人が、鮮やかに変わること</td></tr>
+            <tr><td>9</td><td class="idiom">堅塞固塁</td><td class="ans">固塁</td><td>守りが非常に堅く、容易に攻め落とせないこと</td></tr>
+            <tr><td>10</td><td class="idiom">竜頭蛇尾</td><td class="ans">蛇尾</td><td>初めは勢いがよいが、終わりは振るわないこと</td></tr>
+          </table>
+        </div>
+      </details>
+
+      <!-- ============ 先生への説明 ============ -->
+      <details class="fold teacher" id="teacher">
+        <summary>先生への説明用まとめ (実施者用)</summary>
+        <div class="fold-body teacher">
+          <p>実験デザインの要点と、判断の根拠をまとめたものです。そのまま説明資料として使えます。</p>
+
+          <h3>1. 研究の概要</h3>
+          <table>
+            <tr><th style="width:9em">テーマ</th><td>自作の四字熟語学習ゲーム (Unity製、全358問) を使った学習が、四字熟語の知識と、漢字・漢字検定への意識に与える効果の検証</td></tr>
+            <tr><th>デザイン</th><td>1回完結・単群の前後比較 (事前測定 → ゲームプレイ約10分 → 事後測定を同一セッションで実施)</td></tr>
+            <tr><th>対象</th><td>各学年のゼミに協力を依頼し、約10名 × 3学年を見込む</td></tr>
+            <tr><th>所要時間</th><td>全体で約25〜30分 (事前フォーム約8分 + ゲーム約10分 + 事後フォーム約8分)</td></tr>
+            <tr><th>実施形式</th><td>配布ページ1枚に、事前フォーム・ゲーム・事後フォームを上から順に埋め込み、参加者がタブを移動せずに完了できる形にする</td></tr>
+          </table>
+
+          <h3>2. テストを A・B の2セットに分けた理由</h3>
+          <p>事前と事後で<b>まったく同じ10問</b>を使うと、事後の得点の伸びが「ゲームで学んだ効果」なのか「同じ問題を2回見たことによる記憶・練習の効果」なのかを区別できません。そこで、事前と事後では<b>別の問題セット</b>を使い、ゲームを通して身についた力そのものを測れるようにしています。</p>
+          <p>一方で、セットが違えば「たまたま事後のセットのほうが簡単だった」という可能性が残ります。これを消すために、次の2つで統制しています。</p>
+          <ul class="tight">
+            <li><b>難易度の統制:</b> A・B とも全358問から、級の配分を完全に揃えて抽出 (5級1問・4級2問・3級2問・準2級2問・2級2問・EX枠〈1級・準1級・級なし〉1問)。AとBの間で、四字熟語の重複も、正解となる漢字の重複もありません。</li>
+            <li><b>カウンターバランス:</b> 参加者の半分は「事前A → 事後B」、残り半分は「事前B → 事後A」の順で解きます。仮にセット間に難易度の差が残っていても、全体で平均すれば相殺され、順序の効果と学習の効果を分けて考えられます。</li>
+          </ul>
+
+          <h3>3. 群の割り当てを学籍番号のハッシュに変えた理由</h3>
+          <p>当初は「学籍番号の末尾が奇数ならA群、偶数ならB群」という分け方を想定していました。しかし、学籍番号の末尾は完全にランダムとは限らず、入学順・学科やコースのコードなど、番号の付け方の規則性と結びついている可能性があります。その場合、群の偏りがそのまま参加者の属性の偏りになり、比較の公平さを損ないます。</p>
+          <p>そこで、<b>学籍番号全体からハッシュ値 (数値化した値) を計算し、その偶数・奇数で群を決める</b>方式に変更しました。ハッシュ値は番号の規則性とは無関係に散らばるため、末尾の規則性の影響を受けません。同時に、同じ学籍番号からは必ず同じ群が決まるので、参加者本人がこのページで何度確認しても結果は変わらず、事前・事後・ゲーム記録の照合とも矛盾しません。フォーム内では、参加者自身に「自分の群」を選んでもらう形にし、選んだ群に応じたテストが出題されます。</p>
+
+          <h3>4. 測るもの</h3>
+          <table>
+            <tr><th style="width:9em">知識 (テスト)</th><td>事前・事後 各10問 (1問1点)。参加者には点数・正誤を表示せず、研究者側で回答スプレッドシートと正解リストを照合して採点する。そのためフォームはクイズ形式にせず、ログイン不要で回答できる形にしてある</td></tr>
+            <tr><th>意識 (アンケート)</th><td>5件法 (1: まったくそう思わない 〜 5: 非常にそう思う)。事前8項目 (四字熟語への興味、漢字学習の大切さ、漢字検定への興味・受験意欲、スマホ・ゲーム学習への興味など) のうち、興味・意欲に関する項目を事後に同文で再掲し、変化を見る</td></tr>
+            <tr><th>ゲームの評価</th><td>事後のみ。楽しさ、集中度、操作・解説の分かりやすさ、学習実感、今後の利用意欲など8項目 + 自由記述1問</td></tr>
+            <tr><th>プレイ記録</th><td>ゲーム側から、問題ごとの正誤と解説を見た回数などを記録し、学籍番号でフォームの回答と結びつける</td></tr>
+            <tr><th>属性</th><td>学年、普段のゲーム頻度、漢字検定の受験歴 (最小限のみ)</td></tr>
+          </table>
+
+          <h3>5. 実施条件の統制</h3>
+          <ul class="tight">
+            <li>ゲームの級選択は、全級チェックの初期状態に固定するよう参加者へ指示する。参加者ごとに選ぶ級が違うと、触れる問題の難易度と内容がばらばらになり、前後比較の条件が揃わないため (全358問からランダム10問が全員共通の条件)。</li>
+            <li>ゲームは1プレイ10問、3回間違えると終了。途中で終了した参加者も分析対象から外さず、そのまま事後測定に進んでもらう。</li>
+            <li>解答・解説は、参加者が事前に見て回答を直せてしまわないよう、このページの最下部に折りたたんで置き、全手順の終了後にのみ開く案内にしている。</li>
+          </ul>
+
+          <h3>6. データの扱い・倫理面</h3>
+          <ul class="tight">
+            <li>参加は任意であり、回答の有無・内容が成績に影響することは一切ない (フォーム冒頭とこのページで明示)。</li>
+            <li>学籍番号は、前後およびゲーム記録の照合のためだけに収集する。照合後は対応表を分けて保管し、分析データでは研究用の番号に置き換えて匿名化する。</li>
+            <li>学外の参加者がいる場合は、学籍番号の代わりに本人生成のコードを使ってもらう運用も可能。</li>
+          </ul>
+
+          <h3>7. 未確定・実施前に確認が要る点</h3>
+          <ul class="tight">
+            <li>群の割り当て方法を、学籍番号末尾の奇偶からハッシュ方式へ変更した点 (第3項)。偏りを避けるための変更だが、方法の変更として先生に確認を取る。</li>
+            <li>事後フォームの埋め込み (Step 3 への差し替えは完了済み)。</li>
+            <li>ゲーム (WebGL版) の公開先は itch.io を予定。埋め込みコードが取れ次第、このページの Step 2 に差し替える。</li>
+            <li>ゲームのプレイ記録を送る仕組み (GAS) の公開範囲を「全員」にできるかは、大学アカウントの管理者設定に依存するため、デプロイ時に最終確認する。WebGL版から送信できない事態に備え、送信形式の調整 (CORS の事前確認が発生しない形式への変更) は済ませてある。</li>
+            <li>フォームへの学外からの回答可否 (組織内限定になっていないか) は、公開時に共有設定で確認する。</li>
+          </ul>
+        </div>
+      </details>
+
+    </main>
+
+    <footer>卒業研究「四字熟語学習ゲームの学習効果の検証」実験ページ<br />不明な点があれば、実施者まで声をかけてください。</footer>
+
+    <script>
+      // 学籍番号全体からハッシュ値を計算し、A群 / B群 を判定する。
+      // 末尾の数字の偶数・奇数ではなく番号全体を使うことで、
+      // 学籍番号の付け方の規則性 (入学順・学科コード等) の影響を受けない。
+      function groupFromStudentId(raw) {
+        // 全角数字を半角にそろえ、前後の空白とハイフン・空白を取り除く
+        var id = String(raw).replace(/[０-９]/g, function (s) {
+          return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+        }).replace(/[\s\-ー]/g, "");
+        if (!id) return null;
+        // FNV-1a ハッシュ (32bit): 同じ番号からは常に同じ値になる
+        var hash = 0x811c9dc5;
+        for (var i = 0; i < id.length; i++) {
+          hash ^= id.charCodeAt(i);
+          hash = Math.imul(hash, 0x01000193) >>> 0;
+        }
+        return (hash % 2 === 0) ? "A" : "B";
+      }
+
+      var form = document.getElementById("checkerForm");
+      var input = document.getElementById("studentId");
+      var error = document.getElementById("checkerError");
+      var result = document.getElementById("groupResult");
+      var banner = document.getElementById("groupBanner");
+      var gname = document.getElementById("groupName");
+      var groute = document.getElementById("groupRoute");
+      var rowA = document.getElementById("rowA");
+      var rowB = document.getElementById("rowB");
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var group = groupFromStudentId(input.value);
+        if (!group) {
+          error.style.display = "block";
+          result.classList.remove("show");
+          input.focus();
+          return;
+        }
+        error.style.display = "none";
+        banner.className = "group-banner " + (group === "A" ? "is-a" : "is-b");
+        gname.textContent = group + "群";
+        groute.textContent = group === "A"
+          ? "Step 1 ではテストA、Step 3 ではテストB を解きます"
+          : "Step 1 ではテストB、Step 3 ではテストA を解きます";
+        rowA.className = group === "A" ? "hl-a" : "";
+        rowB.className = group === "B" ? "hl-b" : "";
+        result.classList.add("show");
+        result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      // 15分カウントダウンタイマー (Step 2 のペース確認用)。
+      // 押さなくてもゲームは遊べる補助機能。終了時刻ベースで計算し、誤差がたまらないようにする。
+      var TIMER_TOTAL = 15 * 60; // 秒
+      var timerBox = document.getElementById("gameTimer");
+      var timerDisplay = document.getElementById("timerDisplay");
+      var timerStartBtn = document.getElementById("timerStart");
+      var timerResetBtn = document.getElementById("timerReset");
+      var timerEndAt = null;   // 実行中: 終了予定の時刻 (ms)
+      var timerLeft = TIMER_TOTAL; // 一時停止・未開始時の残り秒数
+      var timerTick = null;
+
+      function timerRender() {
+        var s = Math.max(0, Math.ceil(timerLeft));
+        var mm = String(Math.floor(s / 60));
+        var ss = String(s % 60);
+        if (mm.length < 2) mm = "0" + mm;
+        if (ss.length < 2) ss = "0" + ss;
+        timerDisplay.textContent = mm + ":" + ss;
+      }
+
+      function timerStop() {
+        if (timerTick !== null) { clearInterval(timerTick); timerTick = null; }
+        timerEndAt = null;
+      }
+
+      function timerFinish() {
+        timerStop();
+        timerLeft = 0;
+        timerRender();
+        timerBox.classList.add("finished");
+        timerStartBtn.disabled = true;
+        timerStartBtn.textContent = "終了";
+      }
+
+      timerStartBtn.addEventListener("click", function () {
+        if (timerTick !== null || timerLeft <= 0) return;
+        timerEndAt = Date.now() + timerLeft * 1000;
+        timerStartBtn.disabled = true;
+        timerStartBtn.textContent = "カウント中…";
+        timerTick = setInterval(function () {
+          timerLeft = (timerEndAt - Date.now()) / 1000;
+          if (timerLeft <= 0) { timerFinish(); return; }
+          timerRender();
+        }, 200);
+      });
+
+      timerResetBtn.addEventListener("click", function () {
+        timerStop();
+        timerLeft = TIMER_TOTAL;
+        timerBox.classList.remove("finished");
+        timerStartBtn.disabled = false;
+        timerStartBtn.textContent = "タイマーをスタート";
+        timerRender();
+      });
+
+      timerRender();
+    </script>
+  </body>
+</html>
