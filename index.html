@@ -244,34 +244,48 @@
       .route-table .hl-b { background: var(--brown-pale); font-weight: 700; }
 
       /* ---------- 埋め込み (フォーム・ゲーム) ---------- */
+      html, body { overflow-x: clip; }
       .embed-frame {
         display: block;
         width: 100%;
-        border: 1.5px solid var(--line);
+        height: 1000px;
+        margin-top: 18px;
+        border: 1px solid var(--line);
         border-radius: 12px;
         background: #fff;
-        margin-top: 14px;
       }
-      .form-frame { height: min(1000px, 90vh); min-height: 600px; }
-      .game-frame { aspect-ratio: 960 / 600; height: auto; background: #000; }
       .alt-link {
         margin: 8px 0 0;
-        font-size: .88rem;
+        font-size: .85rem;
         color: var(--ink-soft);
         text-align: right;
       }
       .alt-link a { color: var(--green-deep); }
-      .placeholder {
-        border: 2px dashed var(--line);
+
+      /* ゲームは想定画面サイズ 1920x1080 で描画し、表示幅に合わせて縮小する。
+         iframe の高さは itch.io のバー分を加えた 1920x1120 を基準にする。
+         枠がそれより小さいと級選択画面の上部・左右が切れてしまうため。 */
+      .game-wrap {
+        position: relative;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(1920px, 96vw);
+        aspect-ratio: 1920 / 1120;
+        container-type: inline-size;
+        overflow: hidden;
+        margin-top: 18px;
+        border: 1px solid var(--line);
         border-radius: 12px;
-        background: var(--surface-2);
-        padding: 34px 20px;
-        text-align: center;
-        color: var(--ink-soft);
-        margin-top: 14px;
+        background: #333;
       }
-      .placeholder .ph-title { font-weight: 700; color: var(--ink); font-size: 1.02rem; margin: 0 0 4px; }
-      .placeholder p { margin: 4px 0; font-size: .92rem; }
+      .game-frame {
+        display: block;
+        width: 1920px;
+        height: 1120px;
+        border: 0;
+        transform-origin: top left;
+        transform: scale(calc(100cqw / 1920px));
+      }
 
       /* ---------- answers / teacher details ---------- */
       details.fold {
@@ -384,7 +398,7 @@
       <div class="hero-inner">
         <span class="theme">卒業研究 実験へのご協力のお願い</span>
         <h1>四字熟語学習ゲームの<br />学習効果の検証</h1>
-        <p class="lead">四字熟語を学ぶゲームをプレイする前と後で、簡単なテストとアンケートにお答えいただく実験です。このページを上から順に進めてください。タブを移動する必要はありません。</p>
+        <p class="lead">四字熟語を学ぶゲームをプレイする前と後で、簡単なテストとアンケートにお答えいただく実験です。このページを上から順に進めてください。フォームもゲームもこのページの中に表示されるので、タブを移動する必要はありません。</p>
         <div class="hero-meta">
           <span>所要時間 <b>約25〜30分</b></span>
           <span>手順は <b>3ステップ</b></span>
@@ -454,9 +468,8 @@
           <li>テストは四字熟語の問題10問です。点数や正解・不正解は表示されません。分からない問題は、考え込まずに一番近いと思うものを選んで進んでください。</li>
           <li>最後まで回答したら、フォームの「送信」を押してから Step 2 へ進んでください。</li>
         </ul>
-        <!-- 事前フォーム: iframe 埋め込み。URLを差し替える場合は、この iframe の src と代替リンクの href を変更 -->
-        <iframe class="embed-frame form-frame" src="https://docs.google.com/forms/d/e/1FAIpQLSdkbGdhn8qtvX9syxqjjFIAylcBjKy0atidamH9KbGPeOIZHA/viewform?embedded=true" title="事前フォーム" frameborder="0" marginheight="0" marginwidth="0">読み込んでいます…</iframe>
-        <p class="alt-link">表示されない場合は<a href="https://docs.google.com/forms/d/e/1FAIpQLSdkbGdhn8qtvX9syxqjjFIAylcBjKy0atidamH9KbGPeOIZHA/viewform" target="_blank" rel="noopener">こちらから別タブで開いてください</a>。</p>
+        <iframe class="embed-frame" src="https://docs.google.com/forms/d/e/1FAIpQLSdkbGdhn8qtvX9syxqjjFIAylcBjKy0atidamH9KbGPeOIZHA/viewform?embedded=true" title="事前フォーム" loading="lazy">読み込んでいます…</iframe>
+        <p class="alt-link">フォームが表示されない場合は <a href="https://docs.google.com/forms/d/e/1FAIpQLSdkbGdhn8qtvX9syxqjjFIAylcBjKy0atidamH9KbGPeOIZHA/viewform" target="_blank" rel="noopener">こちらから開いてください</a></p>
       </section>
 
       <!-- ============ STEP 2 ============ -->
@@ -485,9 +498,10 @@
           </div>
           <p class="timer-note">このタイマーは、自分のペースを確認するための補助です。押さなくてもゲームはそのまま遊べます。正式な終了の合図は実施者が出します。</p>
         </div>
-        <!-- ゲーム (itch.io): iframe 埋め込み。URLを差し替える場合は、この iframe の src と代替リンクの href を変更 -->
-        <iframe class="embed-frame game-frame" src="https://itch.io/embed-upload/21270641?color=333333" title="四字熟語げーむ" loading="lazy" allowfullscreen></iframe>
-        <p class="alt-link">表示されない場合は<a href="https://yuna-pop.itch.io/yojijukugo-game" target="_blank" rel="noopener">こちらから別タブで開いてください</a>。</p>
+        <div class="game-wrap">
+          <iframe class="game-frame" src="https://itch.io/embed-upload/21270641?color=333333" title="四字熟語げーむ" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <p class="alt-link">ゲームが表示されない場合は <a href="https://yuna-pop.itch.io/yojijukugo-game" target="_blank" rel="noopener">こちらから開いてください</a></p>
       </section>
 
       <!-- ============ STEP 3 ============ -->
@@ -505,9 +519,8 @@
           <li>テストのあとに、ゲームの感想などのアンケートがあります。</li>
           <li>「送信」を押せば、実験はすべて終了です。ご協力ありがとうございました。</li>
         </ul>
-        <!-- 事後フォーム: iframe 埋め込み。URLを差し替える場合は、この iframe の src と代替リンクの href を変更 -->
-        <iframe class="embed-frame form-frame" src="https://docs.google.com/forms/d/e/1FAIpQLSdWgKsQff8c43PMyCHSSuE1cFr9XrdFt6kyYyxVEtD2rW1Uhg/viewform?embedded=true" title="事後フォーム" loading="lazy" frameborder="0" marginheight="0" marginwidth="0">読み込んでいます…</iframe>
-        <p class="alt-link">表示されない場合は<a href="https://docs.google.com/forms/d/e/1FAIpQLSdWgKsQff8c43PMyCHSSuE1cFr9XrdFt6kyYyxVEtD2rW1Uhg/viewform" target="_blank" rel="noopener">こちらから別タブで開いてください</a>。</p>
+        <iframe class="embed-frame" src="https://docs.google.com/forms/d/e/1FAIpQLSdWgKsQff8c43PMyCHSSuE1cFr9XrdFt6kyYyxVEtD2rW1Uhg/viewform?embedded=true" title="事後フォーム" loading="lazy">読み込んでいます…</iframe>
+        <p class="alt-link">フォームが表示されない場合は <a href="https://docs.google.com/forms/d/e/1FAIpQLSdWgKsQff8c43PMyCHSSuE1cFr9XrdFt6kyYyxVEtD2rW1Uhg/viewform" target="_blank" rel="noopener">こちらから開いてください</a></p>
       </section>
 
       <div class="done-banner">Step 3 の送信まで終わったら、実験は完了です。<br />おつかれさまでした。ご協力ありがとうございました。</div>
