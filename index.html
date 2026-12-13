@@ -3,56 +3,46 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>卒論 実験ページ | 四字熟語学習ゲームの学習効果の検証</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
 
+      /* ゲーム「四字熟語げーむ」の世界観に合わせたテーマ:
+         ターコイズの空 → ミント〜白のグラデーション、白い四角い雲、
+         黄緑の草地、赤茶色 (マルーン) の見出し、水色ボタン、ドット絵風。 */
       :root {
-        --bg: #edf3e8;
-        --bg-soft: #e2edda;
-        --surface: #ffffff;
-        --surface-2: #f4f8f1;
-        --ink: #22331f;
-        --ink-soft: #4c5f47;
-        --line: #c9dbc0;
-        --green: #4a7c3a;
-        --green-deep: #33591f;
-        --green-pale: #dceccf;
-        --brown: #8a6844;
-        --brown-deep: #6d4f30;
-        --brown-pale: #f0e4d3;
+        color-scheme: light;
+        --sky-top: #17b3ac;
+        --sky-mid: #6fd3c4;
+        --sky-low: #c9ecdc;
+        --sky-bottom: #f4fbf0;
+        --surface: rgba(255, 255, 255, .9);
+        --surface-solid: #ffffff;
+        --surface-2: rgba(233, 245, 236, .92);
+        --ink: #1d2b24;
+        --ink-soft: #3f5548;
+        --line: #9dbfa9;
+        --panel-edge: #2f6b57;
+        --maroon: #7c2121;
+        --maroon-deep: #5f1616;
+        --lime: #a5d92e;
+        --lime-deep: #4d7d14;
+        --lime-pale: #e6f5c8;
+        --sky-btn: #a5dcf7;
+        --sky-btn-edge: #4a90b8;
+        --navy: #102a43;
         --warn-bg: #fdf3e0;
-        --warn-line: #e5c887;
+        --warn-line: #d9a93f;
         --warn-ink: #6b5312;
-        --shadow: 0 2px 10px rgba(46, 74, 32, .10);
-        --radius: 16px;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #141f13;
-          --bg-soft: #1a2918;
-          --surface: #1f2d1e;
-          --surface-2: #263724;
-          --ink: #e8f1e2;
-          --ink-soft: #b3c6aa;
-          --line: #3c5236;
-          --green: #9cc184;
-          --green-deep: #b7d69e;
-          --green-pale: #2c4525;
-          --brown: #cfa87c;
-          --brown-deep: #e0bf97;
-          --brown-pale: #3d3122;
-          --warn-bg: #3a3115;
-          --warn-line: #7a6428;
-          --warn-ink: #ecd28e;
-          --shadow: 0 2px 10px rgba(0, 0, 0, .35);
-        }
+        --shadow: 4px 4px 0 rgba(23, 84, 72, .22);
+        --radius: 6px;
+        --font-pixel: "DotGothic16", "Zen Maru Gothic", "Noto Sans JP", sans-serif;
       }
 
       * { box-sizing: border-box; }
@@ -60,14 +50,36 @@
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
       }
+      html, body { overflow-x: clip; }
       body {
         margin: 0;
-        background: var(--bg);
+        background: linear-gradient(180deg, var(--sky-top) 0, var(--sky-mid) 340px, var(--sky-low) 760px, var(--sky-bottom) 1400px) fixed;
         color: var(--ink);
         font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
         line-height: 1.75;
         font-size: 16px;
+        position: relative;
       }
+      /* 白い四角い雲 (ドット絵風)。固定配置で空の上部にだけ控えめに置き、
+         本文の後ろに回すので可読性には影響しない。 */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 34px; left: 6%;
+        width: 28px; height: 28px;
+        background: rgba(255, 255, 255, .9);
+        box-shadow:
+          28px 0 0 rgba(255, 255, 255, .9), 56px 0 0 rgba(255, 255, 255, .9),
+          14px -14px 0 rgba(255, 255, 255, .9), 42px -14px 0 rgba(255, 255, 255, .9),
+          70px 14px 0 rgba(255, 255, 255, .75),
+          62vw 52px 0 rgba(255, 255, 255, .85), 62vw 52px 0 rgba(255, 255, 255, .85),
+          calc(62vw + 28px) 52px 0 rgba(255, 255, 255, .85),
+          calc(62vw + 14px) 38px 0 rgba(255, 255, 255, .85),
+          calc(62vw + 42px) 38px 0 rgba(255, 255, 255, .85);
+        pointer-events: none;
+        z-index: 0;
+      }
+      header.hero, nav.stepnav, main.wrap, footer { position: relative; z-index: 1; }
       /* 全セクションのカード幅を統一する: カードは最大1160px・中央揃え。
          .wrap は左右 padding 16px ずつを含むので、その分を足した幅にする。
          狭い画面では padding 分だけ余白を残して縮み、横にはみ出さない。 */
@@ -75,49 +87,68 @@
 
       /* ---------- header ---------- */
       header.hero {
-        background: linear-gradient(180deg, var(--green-pale), var(--bg-soft));
-        border-bottom: 3px solid var(--green);
-        padding: 34px 16px 26px;
+        padding: 40px 16px 34px;
         text-align: center;
+      }
+      /* ヒーロー下端のドット絵風の草地 */
+      header.hero::after {
+        content: "";
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        height: 14px;
+        background:
+          repeating-linear-gradient(90deg, var(--lime) 0 14px, #8fc924 14px 28px);
+        box-shadow: 0 -14px 0 -7px rgba(165, 217, 46, .55);
+        pointer-events: none;
       }
       .hero-inner { max-width: 1160px; margin: 0 auto; }
       .hero .theme {
         display: inline-block;
-        background: var(--surface);
-        border: 1.5px solid var(--green);
-        color: var(--green-deep);
-        border-radius: 999px;
+        background: var(--surface-solid);
+        border: 2px solid var(--maroon);
+        color: var(--maroon);
+        border-radius: 4px;
+        box-shadow: 3px 3px 0 rgba(95, 22, 22, .25);
         padding: 2px 16px;
         font-size: .85rem;
         font-weight: 700;
         letter-spacing: .06em;
       }
       h1 {
-        font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
-        font-weight: 900;
-        font-size: clamp(1.55rem, 5.4vw, 2.3rem);
-        line-height: 1.35;
-        margin: 14px 0 8px;
+        font-family: var(--font-pixel);
+        font-weight: 400;
+        font-size: clamp(1.9rem, 6.4vw, 3rem);
+        line-height: 1.3;
+        letter-spacing: .04em;
+        color: var(--maroon);
+        text-shadow: 3px 3px 0 rgba(255, 255, 255, .85);
+        margin: 16px 0 10px;
       }
-      .hero p.lead { margin: 0 auto; max-width: 640px; color: var(--ink-soft); font-size: .98rem; }
+      .hero p.lead {
+        margin: 0 auto; max-width: 680px;
+        color: #123a33; font-size: .98rem; font-weight: 500;
+        text-shadow: 1px 1px 0 rgba(255, 255, 255, .45);
+      }
       .hero-meta {
-        display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px;
+        display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px;
       }
       .hero-meta span {
         background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 10px;
+        border: 2px solid var(--panel-edge);
+        border-radius: 4px;
+        box-shadow: 3px 3px 0 rgba(23, 84, 72, .2);
         padding: 4px 14px;
         font-size: .88rem;
         font-weight: 500;
       }
-      .hero-meta b { color: var(--green-deep); }
+      .hero-meta b { color: var(--maroon); }
 
       /* ---------- step nav ---------- */
       nav.stepnav {
         position: sticky; top: 0; z-index: 20;
-        background: var(--bg);
-        border-bottom: 1px solid var(--line);
+        background: rgba(226, 244, 233, .92);
+        backdrop-filter: blur(4px);
+        border-bottom: 2px solid var(--panel-edge);
         padding: 8px 0;
         margin-bottom: 22px;
       }
@@ -130,24 +161,25 @@
         display: inline-flex; align-items: center; gap: 6px;
         min-height: 40px;
         padding: 4px 14px;
-        border-radius: 999px;
-        border: 1.5px solid var(--line);
-        background: var(--surface);
+        border-radius: 4px;
+        border: 2px solid var(--panel-edge);
+        background: var(--surface-solid);
         color: var(--ink);
         text-decoration: none;
         font-size: .9rem; font-weight: 700;
       }
       .stepnav a .n {
         display: inline-grid; place-items: center;
-        width: 22px; height: 22px; border-radius: 50%;
-        background: var(--green); color: #fff; font-size: .78rem;
+        width: 22px; height: 22px; border-radius: 3px;
+        background: var(--lime); color: #21360f; font-size: .82rem;
+        font-family: var(--font-pixel);
+        border: 1.5px solid var(--lime-deep);
       }
-      @media (prefers-color-scheme: dark) { .stepnav a .n { color: #16240f; } }
 
       /* ---------- sections / cards ---------- */
       section.card {
         background: var(--surface);
-        border: 1px solid var(--line);
+        border: 2px solid var(--panel-edge);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
         padding: 24px 22px;
@@ -156,38 +188,43 @@
       .step-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 6px; }
       .step-badge {
         flex: none;
-        width: 46px; height: 46px; border-radius: 14px;
-        background: var(--green); color: #fff;
+        width: 46px; height: 46px; border-radius: 4px;
+        background: var(--lime); color: #21360f;
+        border: 2px solid var(--lime-deep);
+        box-shadow: 3px 3px 0 rgba(77, 125, 20, .35);
         display: grid; place-items: center;
-        font-family: "Zen Maru Gothic", sans-serif;
-        font-weight: 900; font-size: 1.25rem;
+        font-family: var(--font-pixel);
+        font-size: 1.5rem;
+        line-height: 1;
       }
-      @media (prefers-color-scheme: dark) { .step-badge { color: #16240f; } }
       .step-badge small { display: none; }
       h2 {
-        font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
-        font-weight: 900; font-size: 1.3rem; line-height: 1.4;
+        font-family: var(--font-pixel);
+        font-weight: 400; font-size: 1.5rem; line-height: 1.4;
+        letter-spacing: .03em;
+        color: var(--maroon);
         margin: 4px 0 2px;
       }
       .step-sub { color: var(--ink-soft); font-size: .9rem; margin: 0; }
-      h3 { font-size: 1.02rem; margin: 20px 0 6px; }
+      h3 { font-size: 1.02rem; margin: 20px 0 6px; color: var(--maroon-deep); }
       p { margin: 8px 0; }
       ul.tight { margin: 6px 0 6px; padding-left: 1.3em; }
       ul.tight li { margin: 3px 0; }
+      ul.tight li::marker { color: var(--lime-deep); }
 
       .note {
         background: var(--surface-2);
-        border: 1px solid var(--line);
-        border-radius: 12px;
+        border: 1.5px solid var(--line);
+        border-radius: 4px;
         padding: 12px 16px;
         font-size: .93rem;
         margin: 14px 0;
       }
       .warn {
         background: var(--warn-bg);
-        border: 1px solid var(--warn-line);
+        border: 1.5px solid var(--warn-line);
         color: var(--warn-ink);
-        border-radius: 12px;
+        border-radius: 4px;
         padding: 12px 16px;
         font-size: .93rem;
         margin: 14px 0;
@@ -196,42 +233,41 @@
 
       /* ---------- はじめに (学籍番号の案内) ---------- */
       .checker {
-        border: 2px solid var(--green);
-        background: linear-gradient(180deg, var(--surface), var(--surface-2));
+        border: 2px solid var(--maroon);
+        background: var(--surface);
       }
       .btn {
         min-height: 48px;
         padding: 8px 26px;
-        border: none; border-radius: 12px;
-        background: var(--green); color: #fff;
+        border: 2px solid var(--sky-btn-edge); border-radius: 4px;
+        background: var(--sky-btn); color: var(--navy);
+        box-shadow: 3px 3px 0 rgba(74, 144, 184, .45);
         font-family: inherit; font-size: 1rem; font-weight: 700;
         cursor: pointer;
       }
-      .btn:active { transform: translateY(1px); }
-      @media (prefers-color-scheme: dark) { .btn { color: #16240f; } }
+      .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgba(74, 144, 184, .45); }
       .route-line {
         text-align: center;
-        font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
-        font-weight: 900;
-        font-size: clamp(1.02rem, 4.2vw, 1.3rem);
+        font-family: var(--font-pixel);
+        font-size: clamp(1.1rem, 4.4vw, 1.45rem);
         line-height: 1.6;
-        color: var(--green-deep);
-        background: var(--surface-2);
-        border: 1px solid var(--line);
-        border-radius: 12px;
+        letter-spacing: .03em;
+        color: var(--maroon);
+        background: var(--lime-pale);
+        border: 2px dashed var(--lime-deep);
+        border-radius: 4px;
         padding: 14px 16px;
         margin: 16px 0 4px;
       }
 
       /* ---------- 埋め込み (フォーム・ゲーム) ---------- */
-      html, body { overflow-x: clip; }
       .embed-frame {
         display: block;
         width: 100%;
         height: 1000px;
         margin-top: 18px;
-        border: 1px solid var(--line);
-        border-radius: 12px;
+        border: 2px solid var(--panel-edge);
+        border-radius: var(--radius);
         background: #fff;
       }
       .alt-link {
@@ -240,24 +276,24 @@
         color: var(--ink-soft);
         text-align: right;
       }
-      .alt-link a { color: var(--green-deep); }
+      .alt-link a { color: var(--maroon); font-weight: 700; }
 
       /* itch.io 側のゲーム描画キャンバスは 1920px 幅で固定されているため、
          iframe は 1920x1100 (ゲーム 1920x1080 + itch.io バー分) で描画し、
          表示幅に合わせて縮小表示する。埋め込みはカードの内側に収め、
          幅100% (最大1100px) で中央揃え、高さは 1920:1100 の比率を保つ。
-         border 分 (左右1pxずつ) を引いて content-box で比率を取ることで、
+         border 分 (左右2pxずつ) を引いて content-box で比率を取ることで、
          縮小した iframe と枠の高さがぴったり一致し、切れや余分な
          スクロールが出ない。 */
       .game-wrap {
         box-sizing: content-box;
-        width: min(1100px, calc(100% - 2px));
+        width: min(1100px, calc(100% - 4px));
         aspect-ratio: 1920 / 1100;
         container-type: inline-size;
         overflow: hidden;
         margin: 18px auto 0;
-        border: 1px solid var(--line);
-        border-radius: 12px;
+        border: 2px solid var(--panel-edge);
+        border-radius: var(--radius);
         background: #333;
       }
       .game-frame {
@@ -272,7 +308,7 @@
       /* ---------- answers / teacher details ---------- */
       details.fold {
         background: var(--surface);
-        border: 1px solid var(--line);
+        border: 2px solid var(--panel-edge);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
         margin-bottom: 22px;
@@ -283,18 +319,20 @@
         min-height: 52px;
         display: flex; align-items: center; gap: 10px;
         padding: 12px 22px;
-        font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
-        font-weight: 900; font-size: 1.12rem;
+        font-family: var(--font-pixel);
+        font-size: 1.3rem;
+        letter-spacing: .03em;
+        color: var(--maroon);
         list-style: none;
       }
       details.fold > summary::-webkit-details-marker { display: none; }
-      details.fold > summary::after { content: "＋"; margin-left: auto; color: var(--green); font-weight: 900; }
+      details.fold > summary::after { content: "＋"; margin-left: auto; color: var(--lime-deep); font-weight: 900; }
       details.fold[open ] > summary::after { content: "－"; }
-      details.fold .fold-body { padding: 4px 22px 22px; border-top: 1px solid var(--line); }
-      details.fold.teacher { border-color: var(--brown); }
-      details.fold.teacher > summary::after { color: var(--brown); }
+      details.fold .fold-body { padding: 4px 22px 22px; border-top: 1.5px solid var(--line); }
+      details.fold.teacher { border-color: var(--maroon); }
+      details.fold.teacher > summary::after { color: var(--maroon); }
 
-      .teacher h3 { border-left: 5px solid var(--brown); padding-left: 10px; }
+      .teacher h3 { border-left: 5px solid var(--maroon); padding-left: 10px; }
       .teacher table { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8px 0 4px; }
       .teacher th, .teacher td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
       .teacher th { background: var(--surface-2); }
@@ -303,13 +341,14 @@
       .ans-table th, .ans-table td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
       .ans-table th { background: var(--surface-2); white-space: nowrap; }
       .ans-table td.idiom { font-weight: 700; white-space: nowrap; }
-      .ans-table td.ans { font-weight: 700; color: var(--green-deep); white-space: nowrap; }
+      .ans-table td.ans { font-weight: 700; color: var(--maroon); white-space: nowrap; }
 
       /* ---------- game timer ---------- */
       .game-timer {
-        border: 2px solid var(--green);
-        background: var(--surface-2);
-        border-radius: 14px;
+        border: 2px solid var(--lime-deep);
+        background: var(--lime-pale);
+        border-radius: var(--radius);
+        box-shadow: 3px 3px 0 rgba(77, 125, 20, .3);
         padding: 16px 18px;
         margin-top: 16px;
         text-align: center;
@@ -322,10 +361,10 @@
         letter-spacing: .04em;
       }
       .game-timer .timer-display {
-        font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
-        font-weight: 900;
-        font-size: clamp(2.6rem, 10vw, 3.6rem);
+        font-family: var(--font-pixel);
+        font-size: clamp(2.8rem, 10vw, 3.8rem);
         line-height: 1.2;
+        color: var(--maroon);
         margin: 2px 0 6px;
         font-variant-numeric: tabular-nums;
       }
@@ -335,14 +374,15 @@
       .btn-sub {
         min-height: 48px;
         padding: 8px 22px;
-        border: 1.5px solid var(--green);
-        border-radius: 12px;
-        background: var(--surface);
-        color: var(--green-deep);
+        border: 2px solid var(--panel-edge);
+        border-radius: 4px;
+        background: var(--surface-solid);
+        color: var(--ink);
+        box-shadow: 3px 3px 0 rgba(23, 84, 72, .25);
         font-family: inherit; font-size: 1rem; font-weight: 700;
         cursor: pointer;
       }
-      .btn-sub:active { transform: translateY(1px); }
+      .btn-sub:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgba(23, 84, 72, .25); }
       .btn:disabled { opacity: .55; cursor: default; }
       .game-timer .timer-note { margin: 10px 0 0; font-size: .88rem; color: var(--ink-soft); }
       .timer-done {
@@ -351,24 +391,24 @@
         background: var(--warn-bg);
         border: 2px solid var(--warn-line);
         color: var(--warn-ink);
-        border-radius: 12px;
+        border-radius: 4px;
         padding: 14px 16px;
-        font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
-        font-weight: 900;
-        font-size: clamp(1.25rem, 5vw, 1.6rem);
+        font-family: var(--font-pixel);
+        font-size: clamp(1.3rem, 5vw, 1.7rem);
         line-height: 1.45;
       }
       .game-timer.finished { border-color: var(--warn-line); background: var(--warn-bg); }
       .game-timer.finished .timer-display { color: var(--warn-ink); }
       .game-timer.finished .timer-done { display: block; }
 
-      footer { text-align: center; color: var(--ink-soft); font-size: .85rem; padding: 6px 16px 10px; }
+      footer { text-align: center; color: #2c4a3e; font-size: .85rem; padding: 6px 16px 10px; }
       .done-banner {
         text-align: center;
-        background: var(--green-pale);
-        border: 1.5px solid var(--green);
-        color: var(--green-deep);
+        background: var(--lime-pale);
+        border: 2px solid var(--lime-deep);
         border-radius: var(--radius);
+        box-shadow: 3px 3px 0 rgba(77, 125, 20, .3);
+        color: #2e4d0e;
         padding: 18px 20px;
         font-weight: 700;
         margin-bottom: 22px;
