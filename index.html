@@ -176,6 +176,19 @@
         border: 1.5px solid var(--lime-deep);
       }
 
+      /* 目次ナビからジャンプしたとき、見出しが固定ナビの下に隠れないよう、
+         アンカー先すべてにナビの高さ + 余白分の scroll-margin-top を取る。
+         ナビの高さは 1行で約58px (上下padding 8px + リンク40px + 下線2px)。
+         狭い画面では目次が折り返して2〜3行になり高くなるので、
+         画面幅に応じて余白も増やす (2行で約104px、3行で約150px)。 */
+      section.card[id], details.fold[id] { scroll-margin-top: 76px; }
+      @media (max-width: 760px) {
+        section.card[id], details.fold[id] { scroll-margin-top: 122px; }
+      }
+      @media (max-width: 480px) {
+        section.card[id], details.fold[id] { scroll-margin-top: 168px; }
+      }
+
       /* ---------- sections / cards ---------- */
       section.card {
         background: var(--surface);
