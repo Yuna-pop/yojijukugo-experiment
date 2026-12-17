@@ -418,7 +418,8 @@
          別ウィンドウを開くのではなくページ内の表示なので、
          ブラウザのポップアップブロックには引っかからない。
          ゲームを全画面表示しているとこの表示は全画面の下に隠れるため、
-         音・タブのタイトル点滅・ブラウザ通知と併用する。 */
+         終了時に全画面を自動解除してから表示する (音・タブのタイトル
+         点滅・ブラウザ通知は補助)。 */
       .timeup-overlay {
         position: fixed; inset: 0; z-index: 100;
         display: grid; place-items: center;
@@ -555,7 +556,7 @@
           <li>最初に<b>学籍番号を入力</b>してください (フォームと同じ番号)。</li>
           <li>級の選択は、<b>全部にチェックが入ったまま (初期状態)</b> で「ゲームスタート」を押してください。条件を全員で揃えるためです。チェックを外したり、特定の級だけにしたりしないでください。</li>
           <li>間違えるとハートが減り、3回間違えるとその回は終了します。結果画面から級の選択に戻り、次の周を始めてください。</li>
-          <li><b>タイマーのお知らせ (ポップアップと音) が出たら、今遊んでいるその周だけは最後まで遊んでください。</b>その周が終わったら Step 3 の事後テストに進みます。新しい周は始めないでください。</li>
+          <li><b>タイマーのお知らせ (ポップアップと音) が出たら、今遊んでいるその周だけは最後まで遊んでください。</b>ゲームを全画面表示していても、15分が経つと全画面表示は自動で解除され、お知らせが表示されます。その周が終わったら Step 3 の事後テストに進みます。新しい周は始めないでください。</li>
         </ul>
         <div class="game-timer" id="gameTimer">
           <p class="timer-label">残り時間 (15分タイマー)</p>
@@ -565,7 +566,7 @@
             <button type="button" class="btn" id="timerStart">タイマーをスタート</button>
             <button type="button" class="btn-sub" id="timerReset">リセット</button>
           </div>
-          <p class="timer-note">スタートを押すと、15分後にポップアップと音でお知らせします。ブラウザから通知の許可を求められたら「許可」してください (ゲームを全画面表示していてもお知らせが届きます)。全画面表示中はポップアップが見えないことがあるので、音が出る設定にしておくのがおすすめです。</p>
+          <p class="timer-note">スタートを押すと、15分後にポップアップと音でお知らせします。ゲームを全画面表示していても、15分が経つと全画面表示は自動で解除され、ポップアップが表示されます。ブラウザから通知の許可を求められることがありますが、通知は補助のお知らせなので、許可しなくてもポップアップと音でお知らせします。</p>
         </div>
         <div class="game-wrap">
           <iframe class="game-frame" src="https://itch.io/embed-upload/21301142?color=333333" title="四字熟語げーむ" allowfullscreen loading="lazy"></iframe>
@@ -702,11 +703,11 @@
 
     <script>
       // 15分カウントダウンタイマー (Step 2)。
-      // 終了時はページ内ポップアップ + アラーム音 + タブのタイトル点滅 +
-      // ブラウザ通知 (許可されている場合) で知らせる。別ウィンドウは開かない
-      // ので、ポップアップブロックには引っかからない。ゲームを全画面表示
-      // しているとページ内ポップアップは全画面の下に隠れるため、その場合は
-      // 音と通知が主な合図になる。
+      // 終了時は、まず全画面表示を自動解除してからページ内ポップアップを
+      // 表示し、アラーム音も鳴らす (タブのタイトル点滅とブラウザ通知は
+      // 補助)。別ウィンドウは開かないので、ポップアップブロックには
+      // 引っかからない。実機確認で、全画面 + 音消し + 通知許可の状態でも
+      // 終了に気づけなかったため、全画面解除を本命の合図にしている。
       // 終了時刻ベースで計算し、誤差がたまらないようにする。
       var TIMER_TOTAL = 15 * 60; // 秒
       var timerBox = document.getElementById("gameTimer");
@@ -808,7 +809,7 @@
         document.title = originalTitle;
       }
 
-      // ---- ブラウザ通知。全画面表示中でもOSの通知として出せる。
+      // ---- ブラウザ通知 (補助)。本命は全画面解除 + ページ内表示 + 音。
       // 許可はスタートボタンを押したタイミングで求める (断られても他で知らせる)。
       function requestNotificationPermission() {
         try {
@@ -831,18 +832,66 @@
         } catch (e) { /* 通知が出せなくてもポップアップと音は出す */ }
       }
 
+      // ---- 全画面表示の自動解除。
+      // ゲーム (iframe) が全画面表示中だとページ内ポップアップは全画面の
+      // 下に隠れて見えないため、終了時にこちらから全画面を解除する。
+      // 解除が終わってから done を呼ぶ。全画面でないときは即座に呼ぶ。
+      // 解除に失敗・無応答でもポップアップは出す (800ms で打ち切り)。
+      function currentFullscreenElement() {
+        return document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement || null;
+      }
+
+      function exitFullscreenThen(done) {
+        if (!currentFullscreenElement()) { done(); return; }
+        var finished = false;
+        function finish() {
+          if (finished) return;
+          finished = true;
+          document.removeEventListener("fullscreenchange", onChange);
+          document.removeEventListener("webkitfullscreenchange", onChange);
+          done();
+        }
+        function onChange() {
+          if (!currentFullscreenElement()) finish();
+        }
+        document.addEventListener("fullscreenchange", onChange);
+        document.addEventListener("webkitfullscreenchange", onChange);
+        try {
+          var result = null;
+          if (document.exitFullscreen) result = document.exitFullscreen();
+          else if (document.webkitExitFullscreen) result = document.webkitExitFullscreen();
+          else if (document.mozCancelFullScreen) result = document.mozCancelFullScreen();
+          if (result && result.then) result.then(finish, finish);
+        } catch (e) {
+          finish();
+          return;
+        }
+        setTimeout(finish, 800);
+      }
+
       // ---- 終了のお知らせ表示 (タイマー終了時とテストボタンで共通)
+      // 音・タイトル点滅・通知はすぐ始め、ポップアップは全画面解除の
+      // 完了を待ってから表示する (全画面の下に隠れたままにならない)。
+      var timeUpRevealToken = 0;
+
       function showTimeUp(isTest) {
+        var token = ++timeUpRevealToken;
         timeUpTest.hidden = !isTest;
-        timeUpOverlay.hidden = false;
         startAlarm();
         startTitleFlash();
         notifyTimeUp(isTest);
         try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) {}
-        timeUpCloseBtn.focus();
+        exitFullscreenThen(function () {
+          if (token !== timeUpRevealToken) return; // 表示前に閉じられた
+          timeUpOverlay.hidden = false;
+          timeUpCloseBtn.focus();
+        });
       }
 
       function hideTimeUp() {
+        timeUpRevealToken++; // 解除待ち中の表示予約を取り消す
         timeUpOverlay.hidden = true;
         stopAlarm();
         stopTitleFlash();
