@@ -414,6 +414,57 @@
       .game-timer.finished .timer-display { color: var(--warn-ink); }
       .game-timer.finished .timer-done { display: block; }
 
+      /* ---------- 15分経過のお知らせ (ページ内ポップアップ) ----------
+         別ウィンドウを開くのではなくページ内の表示なので、
+         ブラウザのポップアップブロックには引っかからない。
+         ゲームを全画面表示しているとこの表示は全画面の下に隠れるため、
+         音・タブのタイトル点滅・ブラウザ通知と併用する。 */
+      .timeup-overlay {
+        position: fixed; inset: 0; z-index: 100;
+        display: grid; place-items: center;
+        padding: 20px;
+        background: rgba(16, 42, 67, .58);
+      }
+      .timeup-overlay[hidden] { display: none; }
+      .timeup-card {
+        max-width: 520px; width: 100%;
+        background: var(--surface-solid);
+        border: 3px solid var(--maroon);
+        border-radius: var(--radius);
+        box-shadow: 6px 6px 0 rgba(95, 22, 22, .35);
+        padding: 28px 26px 24px;
+        text-align: center;
+        animation: timeup-pulse 1s ease-in-out infinite alternate;
+      }
+      @keyframes timeup-pulse {
+        from { box-shadow: 6px 6px 0 rgba(95, 22, 22, .35); }
+        to { box-shadow: 6px 6px 0 rgba(95, 22, 22, .35), 0 0 0 8px rgba(217, 169, 63, .45); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .timeup-card { animation: none; }
+      }
+      .timeup-title {
+        font-family: var(--font-pixel);
+        font-size: clamp(2rem, 8vw, 2.9rem);
+        line-height: 1.3;
+        color: var(--maroon);
+        margin: 0 0 10px;
+      }
+      .timeup-body { margin: 0 0 6px; font-size: 1rem; }
+      .timeup-test { margin: 0 0 6px; font-size: .82rem; color: var(--ink-soft); }
+      .timeup-close { margin-top: 14px; min-width: 200px; font-size: 1.05rem; }
+      /* 実施者用の動作確認ボタン。参加者の目に留まらないよう小さく控えめに */
+      .timer-test-btn {
+        margin-top: 6px;
+        padding: 2px 6px;
+        min-height: 0;
+        border: 0; background: none;
+        font-family: inherit; font-size: .68rem;
+        color: rgba(44, 74, 62, .55);
+        text-decoration: underline;
+        cursor: pointer;
+      }
+
       footer { text-align: center; color: #2c4a3e; font-size: .85rem; padding: 6px 16px 10px; }
       .done-banner {
         text-align: center;
@@ -504,7 +555,7 @@
           <li>最初に<b>学籍番号を入力</b>してください (フォームと同じ番号)。</li>
           <li>級の選択は、<b>全部にチェックが入ったまま (初期状態)</b> で「ゲームスタート」を押してください。条件を全員で揃えるためです。チェックを外したり、特定の級だけにしたりしないでください。</li>
           <li>間違えるとハートが減り、3回間違えるとその回は終了します。結果画面から級の選択に戻り、次の周を始めてください。</li>
-          <li><b>タイマーが0になったら、今遊んでいるその周だけは最後まで遊んでください。</b>その周が終わったら、実施者の合図で全員そろって Step 3 の事後テストに進みます。新しい周は始めないでください。</li>
+          <li><b>タイマーのお知らせ (ポップアップと音) が出たら、今遊んでいるその周だけは最後まで遊んでください。</b>その周が終わったら Step 3 の事後テストに進みます。新しい周は始めないでください。</li>
         </ul>
         <div class="game-timer" id="gameTimer">
           <p class="timer-label">残り時間 (15分タイマー)</p>
@@ -514,7 +565,7 @@
             <button type="button" class="btn" id="timerStart">タイマーをスタート</button>
             <button type="button" class="btn-sub" id="timerReset">リセット</button>
           </div>
-          <p class="timer-note">このタイマーは、自分のペースを確認するための補助です。押さなくてもゲームはそのまま遊べます。正式な終了の合図は実施者が出します。</p>
+          <p class="timer-note">スタートを押すと、15分後にポップアップと音でお知らせします。ブラウザから通知の許可を求められたら「許可」してください (ゲームを全画面表示していてもお知らせが届きます)。全画面表示中はポップアップが見えないことがあるので、音が出る設定にしておくのがおすすめです。</p>
         </div>
         <div class="game-wrap">
           <iframe class="game-frame" src="https://itch.io/embed-upload/21301142?color=333333" title="四字熟語げーむ" allowfullscreen loading="lazy"></iframe>
@@ -637,16 +688,35 @@
 
     </main>
 
-    <footer>卒業研究「四字熟語学習ゲームの学習効果の検証」実験ページ<br />不明な点があれば、実施者まで声をかけてください。</footer>
+    <!-- 15分経過のお知らせ。ページ内表示なのでポップアップブロックされない -->
+    <div class="timeup-overlay" id="timeUpOverlay" hidden>
+      <div class="timeup-card" role="alertdialog" aria-modal="true" aria-labelledby="timeUpTitle" aria-describedby="timeUpBody">
+        <p class="timeup-title" id="timeUpTitle">15分経ちました！</p>
+        <p class="timeup-body" id="timeUpBody">時間です。今遊んでいるその周だけ最後まで遊んで、終わったら Step 3 の事後テストへ進んでください。新しい周は始めないでください。</p>
+        <p class="timeup-test" id="timeUpTest" hidden>(動作確認用のテスト表示です)</p>
+        <button type="button" class="btn timeup-close" id="timeUpClose">わかりました</button>
+      </div>
+    </div>
+
+    <footer>卒業研究「四字熟語学習ゲームの学習効果の検証」実験ページ<br />不明な点があれば、実施者まで声をかけてください。<br /><button type="button" class="timer-test-btn" id="timerTestBtn" title="タイマー終了時のポップアップと音を確認する">終了表示テスト</button></footer>
 
     <script>
-      // 15分カウントダウンタイマー (Step 2 のペース確認用)。
-      // 押さなくてもゲームは遊べる補助機能。終了時刻ベースで計算し、誤差がたまらないようにする。
+      // 15分カウントダウンタイマー (Step 2)。
+      // 終了時はページ内ポップアップ + アラーム音 + タブのタイトル点滅 +
+      // ブラウザ通知 (許可されている場合) で知らせる。別ウィンドウは開かない
+      // ので、ポップアップブロックには引っかからない。ゲームを全画面表示
+      // しているとページ内ポップアップは全画面の下に隠れるため、その場合は
+      // 音と通知が主な合図になる。
+      // 終了時刻ベースで計算し、誤差がたまらないようにする。
       var TIMER_TOTAL = 15 * 60; // 秒
       var timerBox = document.getElementById("gameTimer");
       var timerDisplay = document.getElementById("timerDisplay");
       var timerStartBtn = document.getElementById("timerStart");
       var timerResetBtn = document.getElementById("timerReset");
+      var timerTestBtn = document.getElementById("timerTestBtn");
+      var timeUpOverlay = document.getElementById("timeUpOverlay");
+      var timeUpTest = document.getElementById("timeUpTest");
+      var timeUpCloseBtn = document.getElementById("timeUpClose");
       var timerEndAt = null;   // 実行中: 終了予定の時刻 (ms)
       var timerLeft = TIMER_TOTAL; // 一時停止・未開始時の残り秒数
       var timerTick = null;
@@ -665,6 +735,132 @@
         timerEndAt = null;
       }
 
+      // ---- アラーム音 (Web Audio)。音声ファイル不要で鳴らせる。
+      // ブラウザの仕様で、クリックなどの操作の後でないと音を出せないため、
+      // スタートボタン (またはテストボタン) を押した時点で AudioContext を
+      // 作って再開しておき、15分後にそのまま鳴らす。
+      var audioCtx = null;
+      var alarmTick = null;
+      var alarmAutoStop = null;
+
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        } catch (e) { /* 音が出せない環境でもポップアップは出す */ }
+      }
+
+      function alarmBeep(freq, startAt, dur) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, startAt);
+        gain.gain.exponentialRampToValueAtTime(0.22, startAt + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(startAt);
+        osc.stop(startAt + dur + 0.05);
+      }
+
+      function alarmPattern() {
+        if (!audioCtx) return;
+        var t = audioCtx.currentTime + 0.02;
+        alarmBeep(880, t, 0.18);
+        alarmBeep(880, t + 0.25, 0.18);
+        alarmBeep(1318, t + 0.5, 0.32);
+      }
+
+      function startAlarm() {
+        ensureAudio();
+        stopAlarm();
+        alarmPattern();
+        alarmTick = setInterval(alarmPattern, 2000);
+        // 気づかれなくても鳴りっぱなしにならないよう、音だけ60秒で止める
+        // (ポップアップ表示は残る)
+        alarmAutoStop = setTimeout(stopAlarm, 60000);
+      }
+
+      function stopAlarm() {
+        if (alarmTick !== null) { clearInterval(alarmTick); alarmTick = null; }
+        if (alarmAutoStop !== null) { clearTimeout(alarmAutoStop); alarmAutoStop = null; }
+      }
+
+      // ---- タブのタイトル点滅 (別タブ・最小化中でも気づけるように)
+      var originalTitle = document.title;
+      var titleTick = null;
+
+      function startTitleFlash() {
+        stopTitleFlash();
+        var on = false;
+        titleTick = setInterval(function () {
+          on = !on;
+          document.title = on ? "【15分経ちました！】" : originalTitle;
+        }, 1000);
+      }
+
+      function stopTitleFlash() {
+        if (titleTick !== null) { clearInterval(titleTick); titleTick = null; }
+        document.title = originalTitle;
+      }
+
+      // ---- ブラウザ通知。全画面表示中でもOSの通知として出せる。
+      // 許可はスタートボタンを押したタイミングで求める (断られても他で知らせる)。
+      function requestNotificationPermission() {
+        try {
+          if ("Notification" in window && Notification.permission === "default") {
+            var p = Notification.requestPermission();
+            if (p && p.catch) p.catch(function () {});
+          }
+        } catch (e) { /* 通知が使えない環境では何もしない */ }
+      }
+
+      function notifyTimeUp(isTest) {
+        try {
+          if ("Notification" in window && Notification.permission === "granted") {
+            var n = new Notification((isTest ? "(テスト) " : "") + "15分経ちました！", {
+              body: "今の周が終わったら、Step 3 の事後テストへ進んでください",
+              tag: "yojijukugo-timer"
+            });
+            n.onclick = function () { window.focus(); n.close(); };
+          }
+        } catch (e) { /* 通知が出せなくてもポップアップと音は出す */ }
+      }
+
+      // ---- 終了のお知らせ表示 (タイマー終了時とテストボタンで共通)
+      function showTimeUp(isTest) {
+        timeUpTest.hidden = !isTest;
+        timeUpOverlay.hidden = false;
+        startAlarm();
+        startTitleFlash();
+        notifyTimeUp(isTest);
+        try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) {}
+        timeUpCloseBtn.focus();
+      }
+
+      function hideTimeUp() {
+        timeUpOverlay.hidden = true;
+        stopAlarm();
+        stopTitleFlash();
+        try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+      }
+
+      timeUpCloseBtn.addEventListener("click", hideTimeUp);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !timeUpOverlay.hidden) hideTimeUp();
+      });
+
+      // 実施者用の動作確認。15分待たずに終了時と同じ表示と音を出す。
+      // タイマー自体の状態には触らない。
+      timerTestBtn.addEventListener("click", function () {
+        ensureAudio();
+        showTimeUp(true);
+      });
+
       function timerFinish() {
         timerStop();
         timerLeft = 0;
@@ -672,10 +868,13 @@
         timerBox.classList.add("finished");
         timerStartBtn.disabled = true;
         timerStartBtn.textContent = "終了";
+        showTimeUp(false);
       }
 
       timerStartBtn.addEventListener("click", function () {
         if (timerTick !== null || timerLeft <= 0) return;
+        ensureAudio();
+        requestNotificationPermission();
         timerEndAt = Date.now() + timerLeft * 1000;
         timerStartBtn.disabled = true;
         timerStartBtn.textContent = "カウント中…";
@@ -688,6 +887,7 @@
 
       timerResetBtn.addEventListener("click", function () {
         timerStop();
+        hideTimeUp();
         timerLeft = TIMER_TOTAL;
         timerBox.classList.remove("finished");
         timerStartBtn.disabled = false;
